@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calcularIndicadoresPedidos, itensAComprar, pedidoAtrasado, pedidoTotalmenteAtendido, pendenteCompra,
-  pendenteEntrega, prioridadeDaUrgencia,
+  pendenteEntrega, prioridadeDaUrgencia, montarListaCompras, textoListaCompras,
 } from "./estoque-pedidos";
 
 const item = (o: Partial<Parameters<typeof pendenteEntrega>[0]> & { pedido_id?: string }) => ({
@@ -61,5 +61,28 @@ describe("pedidos de estoque", () => {
     const itens = [item({ pedido_id: "p2", quantidade_a_comprar: 10, quantidade_recebida: 6 })];
     const i = calcularIndicadoresPedidos(pedidos, itens, agora);
     expect(i).toMatchObject({ abertos: 2, aguardandoAprovacao: 1, aguardandoCompra: 1, comprasParciais: 1, urgentes: 1, concluidosNoMes: 1 });
+  });
+  it("lista de compras compartilha só a quantidade que ainda falta comprar", () => {
+    const pedidos = [
+      { id: "p1", prioridade: "normal", setor_id: "s1", os_id: null },
+      { id: "p2", prioridade: "extremamente_urgente", setor_id: null, os_id: "o1" },
+    ];
+    const itens = [
+      { pedido_id: "p1", nome: "Filtro", unidade: "UN", quantidade_a_comprar: 10, quantidade_recebida: 6 },
+      { pedido_id: "p1", nome: "Correia", unidade: "UN", quantidade_a_comprar: 3, quantidade_recebida: 3 },
+      { pedido_id: "p2", nome: "Rolamento", unidade: "PC", quantidade_a_comprar: 2, quantidade_recebida: 0 },
+    ];
+    const linhas = montarListaCompras(itens, pedidos, { setor: (id) => (id === "s1" ? "Cozinha" : null), os: (id) => (id === "o1" ? 45 : null) });
+    expect(linhas).toEqual([
+      { nome: "Rolamento", quantidade: 2, unidade: "PC", prioridade: "extremamente_urgente", setor: null, os: 45 },
+      { nome: "Filtro", quantidade: 4, unidade: "UN", prioridade: "normal", setor: "Cozinha", os: null },
+    ]);
+    const texto = textoListaCompras(linhas, new Date(2026, 11, 8));
+    expect(texto).toContain("1. Rolamento — 2 PC");
+    expect(texto).toContain("Prioridade: Extremamente urgente | OS #45");
+    expect(texto).toContain("2. Filtro — 4 UN");
+    expect(texto).toContain("Prioridade: Normal | Cozinha");
+    expect(texto).not.toContain("Correia");
+    expect(texto).not.toContain("10");
   });
 });

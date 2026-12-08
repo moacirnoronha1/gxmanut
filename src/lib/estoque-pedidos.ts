@@ -69,6 +69,50 @@ export function itensAComprar<I extends Pick<PedidoItem, "pedido_id" | "quantida
   return itens.filter((i) => pendenteCompra(i) > 0 && !fora.has(i.pedido_id));
 }
 
+/** Linha da lista de compras para compartilhar: só o que ainda falta comprar. */
+export type LinhaListaCompra = { nome: string; quantidade: number; unidade: string; prioridade: PrioridadePedido; setor: string | null; os: number | null };
+
+const ORDEM_PRIORIDADE: Record<PrioridadePedido, number> = { extremamente_urgente: 0, urgente: 1, normal: 2 };
+const prioridadeValida = (v: string | undefined): PrioridadePedido =>
+  (PRIORIDADES_PEDIDO as readonly string[]).includes(v ?? "") ? (v as PrioridadePedido) : "normal";
+
+/** Monta a lista de compras: itens com pendência > 0, com a quantidade que falta (a comprar − recebida), mais urgentes primeiro. */
+export function montarListaCompras(
+  itens: Pick<PedidoItem, "pedido_id" | "nome" | "unidade" | "quantidade_a_comprar" | "quantidade_recebida">[],
+  pedidos: Pick<Pedido, "id" | "prioridade" | "setor_id" | "os_id">[],
+  nomes: { setor: (id: string | null) => string | null | undefined; os: (id: string | null) => number | null | undefined },
+): LinhaListaCompra[] {
+  const linhas: LinhaListaCompra[] = [];
+  for (const i of itens) {
+    const quantidade = pendenteCompra(i);
+    if (quantidade <= 0) continue;
+    const p = pedidos.find((x) => x.id === i.pedido_id);
+    linhas.push({
+      nome: i.nome, quantidade, unidade: i.unidade, prioridade: prioridadeValida(p?.prioridade),
+      setor: nomes.setor(p?.setor_id ?? null) ?? null, os: nomes.os(p?.os_id ?? null) ?? null,
+    });
+  }
+  return linhas.sort((a, b) => ORDEM_PRIORIDADE[a.prioridade] - ORDEM_PRIORIDADE[b.prioridade]);
+}
+
+export const formatarQuantidade = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 3 });
+/** "Setor / OS #n", somente com o que existir. */
+export const origemListaCompra = (l: Pick<LinhaListaCompra, "setor" | "os">) =>
+  [l.setor, l.os != null ? `OS #${l.os}` : null].filter(Boolean).join(" / ");
+
+/** Texto da lista de compras para WhatsApp, copiar e compartilhar. */
+export function textoListaCompras(linhas: LinhaListaCompra[], data = new Date()): string {
+  const corpo = linhas.map((l, n) => {
+    const origem = origemListaCompra(l);
+    return `${n + 1}. ${l.nome} — ${formatarQuantidade(l.quantidade)} ${l.unidade}\n   Prioridade: ${PRIORIDADE_PEDIDO_LABEL[l.prioridade]}${origem ? ` | ${origem}` : ""}`;
+  });
+  return [
+    "*LISTA DE COMPRAS — Manutenção Xica da Silva*",
+    `${data.toLocaleDateString("pt-BR")} · ${linhas.length} ${linhas.length === 1 ? "item pendente" : "itens pendentes"}`,
+    "", ...corpo,
+  ].join("\n");
+}
+
 /** Prazo para atender, em horas, conforme a prioridade. */
 export const PRAZO_HORAS: Record<PrioridadePedido, number> = { extremamente_urgente: 24, urgente: 72, normal: 168 };
 export function pedidoAtrasado(p: Pick<Pedido, "status" | "prioridade" | "created_at">, agora = new Date()): boolean {

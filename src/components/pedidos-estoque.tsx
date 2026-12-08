@@ -21,14 +21,15 @@ import { estoqueItensQuery } from "@/lib/estoque";
 import { enviarArquivoSolicitacao } from "@/lib/ferramenta-solicitacoes";
 import {
   PEDIDO_STATUS, PRIORIDADES_PEDIDO, PRIORIDADE_PEDIDO_LABEL, calcularIndicadoresPedidos, itensAComprar,
-  pedidoAberto, pedidoAtrasado, pedidoItensQuery, pedidoStatusQuery, pedidosQuery, pendenteCompra,
+  montarListaCompras, pedidoAberto, pedidoAtrasado, pedidoItensQuery, pedidoStatusQuery, pedidosQuery, pendenteCompra,
   type Pedido, type PedidoItem,
 } from "@/lib/estoque-pedidos";
 import {
   NovoPedidoDialog, PedidoDetalheDialog, PrioridadePedidoBadge, StatusPedidoBadge, numero, useNomeStatus,
   usePapeisPedido,
 } from "@/components/pedido-estoque-dialogs";
-import { Filter, Plus, Settings2 } from "lucide-react";
+import { CompartilharListaDialog } from "@/components/compartilhar-lista-compras";
+import { Filter, Plus, Settings2, Share2 } from "lucide-react";
 
 const TODOS = "todos";
 const NENHUM = "__nenhum";
@@ -218,18 +219,32 @@ function AComprar({ linhas, pedidos, podeReceber, onAbrir }: {
   const { data: fornecedores = [] } = useQuery(fornecedoresQuery());
   const [marcados, setMarcados] = useState<string[]>([]);
   const [receber, setReceber] = useState<PedidoItem[] | null>(null);
+  const [compartilhar, setCompartilhar] = useState(false);
 
   const selecionados = linhas.filter((l) => marcados.includes(l.id));
+  const paraLista = (its: PedidoItem[]) => montarListaCompras(its, pedidos, {
+    setor: (id) => setores.find((x) => x.id === id)?.nome,
+    os: (id) => ordens.find((o) => o.id === id)?.numero,
+  });
   const alternar = (id: string, v: boolean) => setMarcados((m) => (v ? [...m, id] : m.filter((x) => x !== id)));
 
   return (
     <div className="space-y-3">
-      {podeReceber && linhas.length > 0 && (
+      {linhas.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-sm text-muted-foreground">Marque somente o que realmente chegou. O restante continua pendente.</div>
-          <Button disabled={selecionados.length === 0} onClick={() => setReceber(selecionados)}>
-            CONFIRMAR RECEBIMENTO DOS SELECIONADOS{selecionados.length > 0 ? ` (${selecionados.length})` : ""}
-          </Button>
+          <div className="text-sm text-muted-foreground">
+            {podeReceber ? "Marque somente o que realmente chegou. O restante continua pendente." : "Marque os itens para compartilhar só uma parte da lista."}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setCompartilhar(true)}>
+              <Share2 className="h-4 w-4" /> Compartilhar Lista{selecionados.length > 0 ? ` (${selecionados.length})` : ""}
+            </Button>
+            {podeReceber && (
+              <Button disabled={selecionados.length === 0} onClick={() => setReceber(selecionados)}>
+                CONFIRMAR RECEBIMENTO DOS SELECIONADOS{selecionados.length > 0 ? ` (${selecionados.length})` : ""}
+              </Button>
+            )}
+          </div>
         </div>
       )}
       {linhas.length === 0 && <Card><CardContent className="p-4 text-sm text-muted-foreground">Nenhum item aguardando compra.</CardContent></Card>}
@@ -242,9 +257,7 @@ function AComprar({ linhas, pedidos, podeReceber, onAbrir }: {
         return (
           <div key={i.id} className="rounded-lg border bg-card p-3 text-sm">
             <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
-              {podeReceber ? (
-                <Checkbox className="mt-1" aria-label={`Recebido: ${i.nome}`} checked={marcados.includes(i.id)} onCheckedChange={(v) => alternar(i.id, v === true)} />
-              ) : <span />}
+              <Checkbox className="mt-1" aria-label={`${podeReceber ? "Recebido" : "Selecionar"}: ${i.nome}`} checked={marcados.includes(i.id)} onCheckedChange={(v) => alternar(i.id, v === true)} />
               <div className="min-w-0 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{i.nome}</span>
@@ -272,6 +285,9 @@ function AComprar({ linhas, pedidos, podeReceber, onAbrir }: {
           </div>
         );
       })}
+      {compartilhar && (
+        <CompartilharListaDialog completa={paraLista(linhas)} selecionados={paraLista(selecionados)} onClose={() => setCompartilhar(false)} />
+      )}
       {receber && <RecebimentoDialog linhas={receber} pedidos={pedidos} onClose={(ok) => { setReceber(null); if (ok) setMarcados([]); }} />}
     </div>
   );
