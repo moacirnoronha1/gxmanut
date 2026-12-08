@@ -120,3 +120,5 @@ export async function abrirArquivoSolicitacao(path: string) {
   if (error || !data?.signedUrl) throw new Error(error?.message ?? "Arquivo indisponível");
   window.open(data.signedUrl, "_blank", "noopener");
 }
+
+export type SolicitacaoPatch = Database["public"]["Tables"]["ferramenta_solicitacoes"]["Update"];

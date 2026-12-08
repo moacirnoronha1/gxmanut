@@ -22,7 +22,7 @@ import {
   DECISAO_LABEL, DECISOES, PRIORIDADE_COR, PRIORIDADE_LABEL, PRIORIDADES, SOLICITACAO_STATUS,
   SOLICITACAO_STATUS_COR, SOLICITACAO_STATUS_LABEL, abrirArquivoSolicitacao, calcularIndicadores,
   enviarArquivoSolicitacao, exigeJustificativa, solicitacaoHistoricoQuery, solicitacoesQuery,
-  type Decisao, type Prioridade, type Solicitacao, type SolicitacaoStatus,
+  type Decisao, type Prioridade, type Solicitacao, type SolicitacaoPatch, type SolicitacaoStatus,
 } from "@/lib/ferramenta-solicitacoes";
 
 const nn = (v: string) => (v.trim() === "" ? null : v.trim());
@@ -316,7 +316,7 @@ function DetalheDialog({
   const dono = s.solicitante_id === meuId;
   const fornecedor = fornecedores.find((f) => f.id === s.fornecedor_id)?.nome;
 
-  async function atualizar(patches: Partial<Solicitacao>[], ok: string) {
+  async function atualizar(patches: SolicitacaoPatch[], ok: string) {
     setBusy(true);
     for (const p of patches) {
       const { error } = await supabase.from("ferramenta_solicitacoes").update(p).eq("id", s!.id);
@@ -555,7 +555,7 @@ function AnalisarDialog({
 
 function CompraDialog({
   open, s, busy, onClose, onConfirmar,
-}: { open: boolean; s: Solicitacao; busy: boolean; onClose: () => void; onConfirmar: (p: Partial<Solicitacao>) => void }) {
+}: { open: boolean; s: Solicitacao; busy: boolean; onClose: () => void; onConfirmar: (p: SolicitacaoPatch) => void }) {
   const { data: fornecedores = [] } = useQuery(fornecedoresQuery());
   const vazio = {
     fornecedor_id: "", ferramenta_escolhida: "", marca: "", modelo: "", quantidade: "1", valor_unitario: "",
@@ -634,7 +634,7 @@ const ESTADOS_RECEBIMENTO = ["Nova", "Em bom estado", "Com avaria"];
 
 function RecebimentoDialog({
   open, s, busy, meuId, onClose, onConfirmar,
-}: { open: boolean; s: Solicitacao; busy: boolean; meuId: string | null; onClose: () => void; onConfirmar: (p: Partial<Solicitacao>) => void }) {
+}: { open: boolean; s: Solicitacao; busy: boolean; meuId: string | null; onClose: () => void; onConfirmar: (p: SolicitacaoPatch) => void }) {
   const { data: pessoas = [] } = useQuery(profilesQuery());
   const vazio = { quantidade: "1", data: "", estado: "Nova", numero_serie: "", patrimonio: "", recebido_por: "" };
   const [f, setF] = useState(vazio);
