@@ -1,3 +1,8 @@
+# Project rules
+
+- Stock request (pedidos de estoque) state changes go through the SQL functions (`criar_pedido_estoque`, `analisar_pedido_estoque`, `andamento_pedido_estoque`, `tratar_falta_item_pedido`, `entregar_pedido_estoque`, `receber_itens_pedido_estoque`), never direct table updates from the client. Why: each step moves stock, reservations, OS cost and history atomically.
+- Pure quantity/status rules for stock requests live in `src/lib/estoque-pedidos.ts` with tests beside it. Why: the same rule (pending = to buy − received) feeds lists and indicators.
+
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting

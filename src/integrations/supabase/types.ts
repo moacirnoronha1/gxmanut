@@ -1084,17 +1084,20 @@ export type Database = {
         Row: {
           id: boolean
           metodo_valoracao: string
+          pedidos_exigem_aprovacao: boolean
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           id?: boolean
           metodo_valoracao?: string
+          pedidos_exigem_aprovacao?: boolean
           updated_at?: string
         }
         Update: {
           id?: boolean
           metodo_valoracao?: string
+          pedidos_exigem_aprovacao?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -1355,6 +1358,370 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      estoque_pedido_entregas: {
+        Row: {
+          created_at: string
+          entregue_em: string
+          entregue_por: string | null
+          id: string
+          movimentacao_id: string | null
+          os_id: string | null
+          pedido_id: string
+          pedido_item_id: string
+          quantidade: number
+          retirado_por: string | null
+          valor_total: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entregue_em?: string
+          entregue_por?: string | null
+          id?: string
+          movimentacao_id?: string | null
+          os_id?: string | null
+          pedido_id: string
+          pedido_item_id: string
+          quantidade: number
+          retirado_por?: string | null
+          valor_total?: number | null
+        }
+        Update: {
+          created_at?: string
+          entregue_em?: string
+          entregue_por?: string | null
+          id?: string
+          movimentacao_id?: string | null
+          os_id?: string | null
+          pedido_id?: string
+          pedido_item_id?: string
+          quantidade?: number
+          retirado_por?: string | null
+          valor_total?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_pedido_entregas_entregue_por_fkey"
+            columns: ["entregue_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedido_entregas_movimentacao_id_fkey"
+            columns: ["movimentacao_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_movimentacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedido_entregas_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedido_entregas_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_pedidos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedido_entregas_pedido_item_id_fkey"
+            columns: ["pedido_item_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_pedido_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedido_entregas_retirado_por_fkey"
+            columns: ["retirado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      estoque_pedido_historico: {
+        Row: {
+          acao: string
+          created_at: string
+          id: string
+          observacao: string | null
+          pedido_id: string
+          quantidade: number | null
+          status: string | null
+          usuario_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          created_at?: string
+          id?: string
+          observacao?: string | null
+          pedido_id: string
+          quantidade?: number | null
+          status?: string | null
+          usuario_id?: string | null
+        }
+        Update: {
+          acao?: string
+          created_at?: string
+          id?: string
+          observacao?: string | null
+          pedido_id?: string
+          quantidade?: number | null
+          status?: string | null
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_pedido_historico_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_pedidos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedido_historico_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      estoque_pedido_itens: {
+        Row: {
+          categoria_id: string | null
+          created_at: string
+          descricao: string | null
+          equipamento_id: string | null
+          fornecedor_id: string | null
+          foto_path: string | null
+          id: string
+          item_id: string | null
+          motivo: string
+          nome: string
+          observacao: string | null
+          pedido_id: string
+          quantidade: number
+          quantidade_a_comprar: number
+          quantidade_aprovada: number | null
+          quantidade_entregue: number
+          quantidade_recebida: number
+          quantidade_separada: number
+          referencia: string | null
+          unidade: string
+          valor_unitario_compra: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          categoria_id?: string | null
+          created_at?: string
+          descricao?: string | null
+          equipamento_id?: string | null
+          fornecedor_id?: string | null
+          foto_path?: string | null
+          id?: string
+          item_id?: string | null
+          motivo: string
+          nome: string
+          observacao?: string | null
+          pedido_id: string
+          quantidade: number
+          quantidade_a_comprar?: number
+          quantidade_aprovada?: number | null
+          quantidade_entregue?: number
+          quantidade_recebida?: number
+          quantidade_separada?: number
+          referencia?: string | null
+          unidade?: string
+          valor_unitario_compra?: number | null
+        }
+        Update: {
+          categoria_id?: string | null
+          created_at?: string
+          descricao?: string | null
+          equipamento_id?: string | null
+          fornecedor_id?: string | null
+          foto_path?: string | null
+          id?: string
+          item_id?: string | null
+          motivo?: string
+          nome?: string
+          observacao?: string | null
+          pedido_id?: string
+          quantidade?: number
+          quantidade_a_comprar?: number
+          quantidade_aprovada?: number | null
+          quantidade_entregue?: number
+          quantidade_recebida?: number
+          quantidade_separada?: number
+          referencia?: string | null
+          unidade?: string
+          valor_unitario_compra?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_pedido_itens_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_categorias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedido_itens_equipamento_id_fkey"
+            columns: ["equipamento_id"]
+            isOneToOne: false
+            referencedRelation: "equipamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedido_itens_fornecedor_id_fkey"
+            columns: ["fornecedor_id"]
+            isOneToOne: false
+            referencedRelation: "fornecedores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedido_itens_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedido_itens_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_pedidos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      estoque_pedido_status: {
+        Row: {
+          codigo: string
+          nome: string
+          ordem: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo: string
+          nome: string
+          ordem?: number
+          updated_at?: string
+        }
+        Update: {
+          codigo?: string
+          nome?: string
+          ordem?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      estoque_pedidos: {
+        Row: {
+          analisado_em: string | null
+          analisado_por: string | null
+          concluido_em: string | null
+          created_at: string
+          equipamento_id: string | null
+          id: string
+          justificativa: string | null
+          numero: number
+          observacao: string | null
+          os_id: string | null
+          prioridade: string
+          setor_id: string | null
+          solicitante_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          analisado_em?: string | null
+          analisado_por?: string | null
+          concluido_em?: string | null
+          created_at?: string
+          equipamento_id?: string | null
+          id?: string
+          justificativa?: string | null
+          numero?: never
+          observacao?: string | null
+          os_id?: string | null
+          prioridade?: string
+          setor_id?: string | null
+          solicitante_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          analisado_em?: string | null
+          analisado_por?: string | null
+          concluido_em?: string | null
+          created_at?: string
+          equipamento_id?: string | null
+          id?: string
+          justificativa?: string | null
+          numero?: never
+          observacao?: string | null
+          os_id?: string | null
+          prioridade?: string
+          setor_id?: string | null
+          solicitante_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_pedidos_analisado_por_fkey"
+            columns: ["analisado_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedidos_equipamento_id_fkey"
+            columns: ["equipamento_id"]
+            isOneToOne: false
+            referencedRelation: "equipamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedidos_os_id_fkey"
+            columns: ["os_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedidos_setor_id_fkey"
+            columns: ["setor_id"]
+            isOneToOne: false
+            referencedRelation: "setores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedidos_solicitante_id_fkey"
+            columns: ["solicitante_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_pedidos_status_fkey"
+            columns: ["status"]
+            isOneToOne: false
+            referencedRelation: "estoque_pedido_status"
+            referencedColumns: ["codigo"]
           },
         ]
       }
@@ -3809,6 +4176,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      analisar_pedido_estoque: {
+        Args: {
+          p_decisao: string
+          p_justificativa: string
+          p_pedido_id: string
+          p_quantidades: Json
+        }
+        Returns: undefined
+      }
+      andamento_pedido_estoque: {
+        Args: { p_motivo: string; p_pedido_id: string; p_status: string }
+        Returns: undefined
+      }
+      cadastrar_item_pedido_no_estoque: {
+        Args: { p_item_id: string }
+        Returns: string
+      }
       concluir_ordem_servico: {
         Args: {
           p_correcao?: string
@@ -3820,12 +4204,47 @@ export type Database = {
         }
         Returns: Json
       }
+      criar_pedido_estoque: {
+        Args: { p_itens: Json; p_pedido: Json }
+        Returns: string
+      }
       editar_ordem_servico: {
         Args: {
           p_alteracoes?: Json
           p_os_id: string
           p_tecnicos_apoio?: string[]
         }
+        Returns: undefined
+      }
+      entregar_pedido_estoque: {
+        Args: {
+          p_entregue_em: string
+          p_itens: Json
+          p_pedido_id: string
+          p_retirado_por: string
+        }
+        Returns: string
+      }
+      pedido_estoque_atualizar_status: {
+        Args: { p_evento: string; p_pedido_id: string }
+        Returns: string
+      }
+      pedido_estoque_reservar_item: {
+        Args: { p_item_id: string }
+        Returns: number
+      }
+      receber_itens_pedido_estoque: {
+        Args: {
+          p_comprovante: string
+          p_data: string
+          p_itens: Json
+          p_nota: string
+          p_observacao: string
+        }
+        Returns: number
+      }
+      tratar_falta_item_pedido: {
+        Args: { p_item_id: string; p_opcao: string }
         Returns: undefined
       }
     }

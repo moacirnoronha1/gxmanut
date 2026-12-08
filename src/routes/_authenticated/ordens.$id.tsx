@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { MateriaisSolicitadosOS } from "@/components/pedido-estoque-dialogs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -261,6 +262,7 @@ function OSDetail() {
               <div className="flex justify-end">
                 <UsarPecaOS osId={id} equipamentoId={os.equipamento_id} />
               </div>
+              <MateriaisSolicitadosOS os={os} />
               <CustosOSPanel osId={id} equipamentoId={os.equipamento_id} custos={custos} />
             </TabsContent>
 

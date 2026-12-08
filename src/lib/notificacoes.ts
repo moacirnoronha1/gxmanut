@@ -45,6 +45,7 @@ export const TIPOS_NOTIFICACAO: { key: string; label: string; bloqueado?: boolea
   { key: "os_comentario", label: "Comentário ou menção" },
   { key: "aprovacao", label: "Solicitação de aprovação" },
   { key: "ferramenta_compra", label: "Compra de ferramenta" },
+  { key: "pedido_estoque", label: "Pedido de estoque" },
   { key: "os_pendentes", label: "Lembrete diário de pendências" },
 ];
 

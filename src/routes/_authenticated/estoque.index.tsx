@@ -21,9 +21,12 @@ import {
   estoqueItensQuery, estoqueMovimentacoesQuery, estoqueReservasQuery, sugestaoCompra,
   type EstoqueItem, type MetodoValoracao, type MovTipo,
 } from "@/lib/estoque";
+import { PedidosEstoque } from "@/components/pedidos-estoque";
 import { Boxes, Plus, Settings2, ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/estoque/")({
+  validateSearch: (s: Record<string, unknown>): { aba?: string } =>
+    typeof s["aba"] === "string" ? { aba: s["aba"] } : {},
   head: () => ({
     meta: [
       { title: "Estoque de Manutenção — Xica da Silva" },
@@ -39,6 +42,7 @@ export const Route = createFileRoute("/_authenticated/estoque/")({
 
 function Estoque() {
   const qc = useQueryClient();
+  const { aba } = Route.useSearch();
   const { mestre } = useSessaoUsuario();
   const { data: itens = [] } = useQuery(estoqueItensQuery());
   const { data: categorias = [] } = useQuery(estoqueCategoriasQuery());
@@ -139,9 +143,10 @@ function Estoque() {
         </Select>
       </div>
 
-      <Tabs defaultValue="atual">
+      <Tabs defaultValue={aba ?? "atual"}>
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="atual">Estoque atual</TabsTrigger>
+          <TabsTrigger value="pedidos">Pedidos de Estoque</TabsTrigger>
           <TabsTrigger value="entradas">Entradas</TabsTrigger>
           <TabsTrigger value="saidas">Saídas</TabsTrigger>
           <TabsTrigger value="reservados">Reservados</TabsTrigger>
@@ -152,6 +157,10 @@ function Estoque() {
 
         <TabsContent value="atual">
           <ListaItens itens={filtrados} categorias={categorias} onEditar={(i) => { setEditando(i); setFormOpen(true); }} onMov={abrirMov} />
+        </TabsContent>
+
+        <TabsContent value="pedidos">
+          <PedidosEstoque />
         </TabsContent>
 
         <TabsContent value="entradas">

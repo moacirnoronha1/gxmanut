@@ -22,6 +22,13 @@
       "when": 1796733191777,
       "tag": "0002_create_ferramenta_solicitacoes",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796749595218,
+      "tag": "0003_create_estoque_pedidos",
+      "breakpoints": true
     }
   ]
 }
