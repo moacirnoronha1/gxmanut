@@ -19,7 +19,8 @@ import {
   FERRAMENTA_STATUS_COR, FERRAMENTA_STATUS_LABEL, ferramentaEmprestimosQuery, ferramentasQuery,
   type Ferramenta, type FerramentaStatus,
 } from "@/lib/estoque";
-import { Hammer, Plus } from "lucide-react";
+import { Hammer, Plus, ShoppingCart } from "lucide-react";
+import { IndicadoresSolicitacoes, SolicitacaoFormDialog, SolicitacoesCompraLista } from "@/components/solicitacoes-compra";
 
 export const Route = createFileRoute("/_authenticated/ferramentas/")({
   head: () => ({
@@ -61,6 +62,8 @@ function Ferramentas() {
   const [editId, setEditId] = useState<string | null>(null);
   const [emprestar, setEmprestar] = useState<Ferramenta | null>(null);
   const [saving, setSaving] = useState(false);
+  const [aba, setAba] = useState("lista");
+  const [solicitando, setSolicitando] = useState(false);
 
   const ativas = ferramentas.filter((f) => f.ativo);
   const filtradas = useMemo(() => {
@@ -137,7 +140,10 @@ function Ferramentas() {
           <h1 className="text-2xl font-bold flex items-center gap-2"><Hammer className="h-6 w-6" /> Ferramentas</h1>
           <p className="text-sm text-muted-foreground">Ferramentas permanentes, estados e controle de empréstimos.</p>
         </div>
-        <Button onClick={novo}><Plus className="mr-2 h-4 w-4" /> Nova ferramenta</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setSolicitando(true)}><ShoppingCart className="mr-2 h-4 w-4" /> SOLICITAR COMPRA DE FERRAMENTA</Button>
+          <Button variant="outline" onClick={novo}><Plus className="mr-2 h-4 w-4" /> Nova ferramenta</Button>
+        </div>
       </div>
 
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
@@ -147,14 +153,19 @@ function Ferramentas() {
         <Kpi label="Danificadas / perdidas" value={String(ativas.filter((f) => f.status === "danificada" || f.status === "perdida").length)} />
       </div>
 
+      <IndicadoresSolicitacoes />
+
       <Input className="max-w-xs" placeholder="Buscar ferramenta…" value={busca} onChange={(e) => setBusca(e.target.value)} />
 
-      <Tabs defaultValue="lista">
-        <TabsList>
+      <Tabs value={aba} onValueChange={setAba}>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="lista">Ferramentas</TabsTrigger>
           <TabsTrigger value="emprestadas">Em uso / emprestadas</TabsTrigger>
           <TabsTrigger value="hist">Histórico</TabsTrigger>
+          <TabsTrigger value="compras">Solicitações de Compra</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="compras"><SolicitacoesCompraLista /></TabsContent>
 
         <TabsContent value="lista">
           {filtradas.length === 0 ? (
@@ -296,6 +307,7 @@ function Ferramentas() {
       </Dialog>
 
       <EmprestarDialog ferramenta={emprestar} onClose={() => setEmprestar(null)} />
+      <SolicitacaoFormDialog open={solicitando} onClose={(salvou) => { setSolicitando(false); if (salvou) setAba("compras"); }} />
     </div>
   );
 }
